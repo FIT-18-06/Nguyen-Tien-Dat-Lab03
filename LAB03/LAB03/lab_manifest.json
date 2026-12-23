@@ -1,0 +1,11 @@
+{
+  "lab_id": "LAB03",
+  "topic_id": "Classification",
+  "official_chapter_id": 5,
+  "dataset_version": "1",
+  "sha256": {
+    "smart_retail_customers.csv": "e88bac7c935f1e47ba4eaefef2face846edeb37a7176902587ae04941a46f1aa",
+    "dataset_small.csv": "b8e75bc253ad4ea81567c79bff31d47a2a088db9611d8fea01fecc31a9b61ecf",
+    "points.csv": "e83097aad71696b3bc2c31cb4323a397d366bb4e9068ea351281dffb64b768ea"
+  }
+}

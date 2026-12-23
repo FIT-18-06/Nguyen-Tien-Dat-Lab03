@@ -1,0 +1,9 @@
+ID,Spend,Frequency,Member,Response
+KH01,1,1,1,1
+KH02,1,1,0,1
+KH03,1,0,1,1
+KH04,1,0,0,0
+KH05,0,1,1,1
+KH06,0,1,0,0
+KH07,0,0,1,0
+KH08,0,0,0,0
