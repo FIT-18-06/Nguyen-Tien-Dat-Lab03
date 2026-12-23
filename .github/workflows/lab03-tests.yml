@@ -1,0 +1,54 @@
+
+name: LAB03 - Classification CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest nbformat nbclient
+
+      - name: Check Python syntax
+        run: |
+          python -m compileall -q src
+
+      - name: Run unit tests
+        run: |
+          pytest -v tests/
+
+      - name: Validate notebooks
+        run: |
+          python - <<'PY'
+          import nbformat
+          from pathlib import Path
+
+          notebooks = list(Path("notebooks").glob("*.ipynb"))
+
+          assert len(notebooks) >= 2, "Missing LAB03 notebooks"
+
+          for path in notebooks:
+              nb = nbformat.read(path, as_version=4)
+              assert len(nb.cells) > 0
+              print(f"PASS: {path}")
+
+          print("All notebooks validated!")
+          PY
