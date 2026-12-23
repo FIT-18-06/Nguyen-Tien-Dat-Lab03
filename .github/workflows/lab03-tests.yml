@@ -3,64 +3,133 @@ name: LAB03 - Classification CI
 
 on:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+
   workflow_dispatch:
 
 jobs:
   test:
+    name: Test LAB03 Classification
     runs-on: ubuntu-latest
 
     defaults:
       run:
         working-directory: LAB03/LAB03
 
+    env:
+      PYTHONPATH: ${{ github.workspace }}/LAB03/LAB03
+
     steps:
+      # 1. Download source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      # 2. Setup Python
+      - name: Setup Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: LAB03/LAB03/requirements.txt
 
+      # 3. Check project structure
       - name: Show project structure
         run: |
+          echo "Current directory:"
           pwd
-          ls -la
-          find . -maxdepth 3 -type f
 
+          echo "Project files:"
+          ls -la
+
+          echo "Source files:"
+          find src -maxdepth 3 -type f
+
+          echo "Test files:"
+          find tests -maxdepth 3 -type f
+
+          echo "Notebook files:"
+          find notebooks -maxdepth 2 -type f
+
+      # 4. Install dependencies
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
+
           if [ -f requirements.txt ]; then
             pip install -r requirements.txt
           fi
+
           pip install pytest nbformat nbclient
 
+      # 5. Verify Python environment
+      - name: Verify Python imports
+        run: |
+          python --version
+
+          python -c "import sys; print(sys.path)"
+
+          python -c "import src; print('src package found')"
+
+          python -c "import src.exercise01; print('Exercise 01 found')"
+
+          python -c "import src.exercise02; print('Exercise 02 found')"
+
+      # 6. Check Python syntax
       - name: Check Python syntax
         run: |
           python -m compileall -q src
+          echo "Python syntax check passed!"
 
+      # 7. Run unit tests
       - name: Run unit tests
         run: |
-          pytest -v tests/
+          python -m pytest -v tests/ --tb=short
 
+      # 8. Validate notebooks
       - name: Validate notebooks
         run: |
           python - <<'PY'
           import nbformat
           from pathlib import Path
 
-          notebooks = list(Path("notebooks").glob("*.ipynb"))
+          notebook_dir = Path("notebooks")
+
+          assert notebook_dir.exists(), "Notebooks directory not found"
+
+          notebooks = list(notebook_dir.glob("*.ipynb"))
 
           assert len(notebooks) >= 2, "Missing LAB03 notebooks"
 
           for path in notebooks:
               nb = nbformat.read(path, as_version=4)
-              assert len(nb.cells) > 0
+
+              assert len(nb.cells) > 0, f"Empty notebook: {path}"
+
               print(f"PASS: {path}")
 
           print("All notebooks validated!")
           PY
+
+      # 9. Upload test reports
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LAB03-test-results
+          path: |
+            LAB03/LAB03/.pytest_cache/
+            LAB03/LAB03/results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # 10. Final result
+      - name: Workflow completed
+        if: success()
+        run: echo "LAB03 Classification CI completed successfully!"
